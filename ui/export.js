@@ -27,7 +27,7 @@ function standaloneSvg(light) {
     dst[i].setAttribute("style", st.join(";"));
     dst[i].removeAttribute("class");
   });
-  clone.removeAttribute("style");
+  clone.removeAttribute("transform");
   clone.removeAttribute("class");
   clone.removeAttribute("id");
   const bg = getComputedStyle(document.body).backgroundColor;

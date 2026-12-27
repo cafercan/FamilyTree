@@ -57,8 +57,8 @@ uygulaması. **Windows**, **macOS** ve **Ubuntu (Linux)** için.
 - Akraba evliliğindeki ortak atalar **renk kodlu ikiz kartlar** olarak her kolda yerinde
   görünür; üzerine gelince ikizler arasında bağlantı belirir, tıklayınca asıl karta gidilir.
   İstenirse tek kart + renkli birleşme oku gösterimi seçilebilir.
-- Kişiye tıklayınca tüm bilgileri (doğum, ölüm, yaş, nüfus kaydı, geçtiği PDF'ler) alt panelde.
-- Yakınlaştırma (fare tekerleği), sürükleyerek kaydırma, **Sığdır**.
+- Kişiye tıklayınca tüm bilgileri (doğum, ölüm, yaş, nüfus kaydı, geçtiği PDF'ler) ve ailesi sağ panelde.
+- Yakınlaştırma (fare tekerleği ya da sağ alttaki **−** / **+**), sürükleyerek kaydırma, **Sığdır**.
 
 <p align="center">
   <img src="docs/ekran-ortak-ata.png" alt="Ortak atalar renk kodlu ikiz kartlarla" width="440">
@@ -128,8 +128,8 @@ Gereksinim: Ubuntu 22.04 veya üstü (x86-64). WebKitGTK paket yöneticisi taraf
 4. PDF'i kaydedin ve FamilyTree'de **PDF içe aktar** ile seçin.
 
 Kuzenlerinizin, eşinizin ya da diğer akrabalarınızın PDF'lerini de aynı yolla alabilirsiniz (her
-kişi kendi e-Devlet hesabından). Ayrı tutmak istediğiniz aileler için sol üstteki **Yeni** ile
-ayrı bir ağaç açın.
+kişi kendi e-Devlet hesabından). Ayrı tutmak istediğiniz aileler için ağaç seçicinin
+yanındaki **⋯ → Yeni ağaç** ile ayrı bir ağaç açın.
 
 ## Kullanım ipuçları
 
@@ -137,13 +137,14 @@ ayrı bir ağaç açın.
 |---|---|
 | Kişinin bilgilerini görmek | Ağaçta kişiye **tıklayın** |
 | Ağacı bir kişiden başlatmak | Kişiye **çift tıklayın** ya da listeden seçin |
-| Başlangıç kişisini ayarlamak | Kişiye **sağ tıklayın → 🏠 Başlangıç kişisi olarak ata** |
-| Amca / dayı / hala / teyze eklemek | Babayı ya da anneyi seçin → **Kardeş ekle** |
+| Başlangıç kişisini ayarlamak | Kişiye **sağ tıklayın → Başlangıç kişisi olarak ata** |
+| Amca / dayı / hala / teyze eklemek | Babaya ya da anneye tıklayın → **Akraba ekle → Kardeş** |
 | İki kişinin akrabalığı | Kişiye sağ tıklayın → **Akrabalığını bul…** ya da **Akrabalık** sekmesi |
-| Akraba evlilikleri | Sol alttaki **⚠ Akraba evlilikleri** |
-| Ağaç işlemleri | Ağaç seçicinin yanındaki **⋯**: yeniden adlandır, sil, en üst kuşağı tamamla |
+| Akraba evlilikleri | Sol alttaki **Akraba evlilikleri** |
+| Ağaç işlemleri | Ağaç seçicinin yanındaki **⋯**: yeni ağaç, yeniden adlandır, en üst kuşağı tamamla, yedek al / yükle, sil |
+| Kişi aramak | **Ctrl+F** ya da sol üstteki arama kutusu |
 | Kaydetme | Araç çubuğunda **Kaydet** (PNG / PDF / SVG) |
-| Tema | Araç çubuğunda **🎨**; diğer ayarlar **⚙** |
+| Tema | Araç çubuğunun sağındaki tema düğmesi; diğer seçenekler yanındaki **Ayarlar** |
 
 ## Gizlilik
 

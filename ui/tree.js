@@ -17,17 +17,12 @@ const Tree = {
     this.onSelect = onSelect;
     this.onOpen = onOpen;
     const svg = document.getElementById("svg");
+    this.growSvg();
+    window.addEventListener("resize", () => this.growSvg());
     svg.addEventListener("wheel", (e) => {
       e.preventDefault();
       const r = svg.getBoundingClientRect();
-      const mx = e.clientX - r.left;
-      const my = e.clientY - r.top;
-      const k = Math.exp(-e.deltaY * 0.0015);
-      const ns = Math.min(4, Math.max(0.1, this.scale * k));
-      this.tx = mx - ((mx - this.tx) * ns) / this.scale;
-      this.ty = my - ((my - this.ty) * ns) / this.scale;
-      this.scale = ns;
-      this.apply();
+      this.zoomBy(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
     }, { passive: false });
     // Sürükleyerek kaydırma. Fare, ancak gerçekten sürükleme başlayınca yakalanır; böylece
     // basit tıklama kişinin düğümüne ulaşır (önceden yakalama tıklamayı zemine çekiyordu).
@@ -44,6 +39,7 @@ const Tree = {
       if (!drag.moved) {
         if (Math.abs(dx) + Math.abs(dy) <= 4) return;
         drag.moved = true;
+        this.fitted = false;
         svg.classList.add("dragging");
         try {
           svg.setPointerCapture(drag.id);
@@ -71,21 +67,57 @@ const Tree = {
     }, true);
   },
 
+  /** Tuvalin görünen alanı (SVG daha büyük olabilir, bkz. growSvg) */
+  area() {
+    return document.getElementById("canvas").getBoundingClientRect();
+  },
+
+  /**
+   * SVG pencere boyundadır, `.canvas` onu kırpar; hiçbir zaman küçültülmez. WebKitGTK, SVG
+   * daraldıktan sonra (ör. kişi paneli açılınca) kayan ağacın eski yerini temizlemiyor ve
+   * yakınlaştırırken ekranda hayalet kopyalar kalıyor.
+   */
+  growSvg() {
+    const st = document.getElementById("svg").style;
+    st.width = Math.max(parseFloat(st.width) || 0, window.innerWidth) + "px";
+    st.height = Math.max(parseFloat(st.height) || 0, window.innerHeight) + "px";
+  },
+
+  /** `k` kat yakınlaştırır; (mx, my) yerinde kalır, verilmezse tuvalin ortası */
+  zoomBy(k, mx, my) {
+    const r = this.area();
+    const px = mx ?? r.width / 2;
+    const py = my ?? r.height / 2;
+    const ns = Math.min(4, Math.max(0.1, this.scale * k));
+    this.tx = px - ((px - this.tx) * ns) / this.scale;
+    this.ty = py - ((py - this.ty) * ns) / this.scale;
+    this.scale = ns;
+    this.fitted = false;
+    this.apply();
+  },
+
   apply() {
-    document.getElementById("viewport").style.transform = `translate(${this.tx}px,${this.ty}px) scale(${this.scale})`;
+    cancelAnimationFrame(this.panFrame);
+    document.getElementById("zoom-level").textContent = `%${Math.round(this.scale * 100)}`;
+    document.getElementById("viewport").setAttribute("transform", `translate(${this.tx} ${this.ty}) scale(${this.scale})`);
   },
 
   fit() {
     const l = this.layout;
     if (!l) return;
-    const svg = document.getElementById("svg");
-    const r = svg.getBoundingClientRect();
+    const r = this.area();
     const pad = 30;
     const k = Math.min((r.width - pad * 2) / Math.max(l.width, 1), (r.height - pad * 2) / Math.max(l.height, 1), 1.4);
     this.scale = Math.max(0.1, k);
     this.tx = (r.width - l.width * this.scale) / 2;
     this.ty = (r.height - l.height * this.scale) / 2;
+    this.fitted = true;
     this.apply();
+  },
+
+  /** Tuvalin boyutu değişince: kullanıcı görünümü elle değiştirmediyse yeniden sığdırır */
+  refit() {
+    if (this.fitted) this.fit();
   },
 
   /** Kök kişiye (veya tepe düğümüne) odaklanır */
@@ -93,6 +125,7 @@ const Tree = {
     this.layout = layout;
     const vp = document.getElementById("viewport");
     vp.replaceChildren();
+    document.getElementById("legend").hidden = true;
     if (!layout || !layout.nodes.length) return;
     vp.setAttribute("class", "proj-" + layout.projection);
     const byKey = new Map(layout.nodes.map((n) => [n.key, n]));
@@ -168,7 +201,7 @@ const Tree = {
     if (legend) {
       const twins = layout.nodes.some((n) => n.twin_of);
       legend.hidden = !groups.size;
-      legend.textContent = twins
+      document.getElementById("legend-text").textContent = twins
         ? "Aynı renkli kartlar aynı kişidir (akraba evliliğinde iki koldan gelen ortak ata). Kesikli çerçeveli kart ikizdir: üzerine gelince ikisi arasında bağlantı belirir, tıklayınca asıl karta gidilir."
         : "Renkli çizgiler ortak atalara (akraba evliliği) iki koldan gelen bağlardır; kesikli olan ikinci koldur. Bir kişinin üzerine gelince oklar şeffaflaşır.";
     }
@@ -225,17 +258,42 @@ const Tree = {
     document.querySelectorAll("#viewport .node").forEach((g) => g.classList.toggle("selected", Number(g.dataset.person) === id));
   },
 
+  /** Kişinin hiçbir kartı görünmüyorsa (ör. açılan panelin altında kaldıysa) ona kaydırır */
+  reveal(id) {
+    const cards = this.layout ? this.layout.nodes.filter((n) => n.person_id === id) : [];
+    const r = this.area();
+    const visible = cards.some((n) => {
+      const x = n.x * this.scale + this.tx;
+      const y = n.y * this.scale + this.ty;
+      return x > 20 && x < r.width - 60 && y > 20 && y < r.height - 20;
+    });
+    if (cards.length && !visible) this.centerOn((cards.find((n) => !n.twin_of) || cards[0]).key);
+  },
+
   /** Görünümü bir düğüme yumuşakça kaydırır */
   centerOn(key) {
     const n = this.layout && this.layout.nodes.find((x) => x.key === key);
     if (!n) return;
-    const r = document.getElementById("svg").getBoundingClientRect();
-    this.tx = r.width / 2 - n.x * this.scale;
-    this.ty = r.height / 2 - n.y * this.scale;
-    const vp = document.getElementById("viewport");
-    vp.classList.add("panning");
-    this.apply();
-    setTimeout(() => vp.classList.remove("panning"), 450);
+    const r = this.area();
+    this.fitted = false;
+    this.panTo(r.width / 2 - n.x * this.scale, r.height / 2 - n.y * this.scale);
+  },
+
+  /** Görünümü (tx, ty) konumuna kaydırır; kullanıcı araya girerse `apply` durdurur */
+  panTo(tx, ty) {
+    cancelAnimationFrame(this.panFrame);
+    const from = { tx: this.tx, ty: this.ty };
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const start = performance.now();
+    const step = (now) => {
+      const t = still ? 1 : Math.min(1, Math.max(0, (now - start) / 350));
+      const k = 1 - (1 - t) ** 3;
+      this.tx = from.tx + (tx - from.tx) * k;
+      this.ty = from.ty + (ty - from.ty) * k;
+      this.apply();
+      if (t < 1) this.panFrame = requestAnimationFrame(step);
+    };
+    step(start);
   },
 
   /** a → b çizgisi. `merge`: ikinci koldan ortak düğüme bağlanan kavisli çizgi. */
@@ -305,6 +363,8 @@ const Tree = {
     if (proj === "Vertical") {
       g.append(
         s("rect", { x: n.x - NODE_W / 2, y: n.y - NODE_H / 2, width: NODE_W, height: NODE_H, rx: 8 }),
+        // Cinsiyet rengi: kartın sol kenarında şerit
+        s("path", { class: "stripe", d: `M${n.x - NODE_W / 2 + 7},${n.y - NODE_H / 2 + 12} v${NODE_H - 24}` }),
         s("text", { class: "lbl", "data-key": n.key, x: n.x, y: n.y - 4, "text-anchor": "middle" }, clip(name, 22)),
         s("text", { class: "sub", x: n.x, y: n.y + 14, "text-anchor": "middle" }, clip(sub, 28)),
       );

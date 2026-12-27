@@ -8,85 +8,103 @@
 </head>
 <body>
   <aside class="sidebar">
-    <div class="brand">FamilyTree</div>
+    <div class="brand"><img src="logo.svg" alt="" width="24" height="24">FamilyTree</div>
     <div class="tree-bar">
-      <select id="tree-select" title="Açık soy ağacı"></select>
-      <button id="btn-tree-new" title="Yeni, boş bir soy ağacı aç">Yeni</button>
-      <button id="btn-tree-more" title="Ağacı yeniden adlandır ya da başka bir ağacı sil">⋯</button>
+      <select id="tree-select" title="Açık soy ağacı" aria-label="Açık soy ağacı"></select>
+      <button id="btn-tree-more" class="icon-btn" data-menu data-icon="more" title="Ağaç işlemleri: yeni, yeniden adlandır, yedek al, sil" aria-label="Ağaç işlemleri" aria-haspopup="menu"></button>
     </div>
     <div class="actions">
-      <button id="btn-import" class="primary">PDF içe aktar</button>
-      <button id="btn-add">Kişi ekle</button>
+      <button id="btn-import" class="primary" data-icon="upload">PDF içe aktar</button>
+      <button id="btn-add" class="icon-btn" data-icon="personAdd" title="Kişi ekle" aria-label="Kişi ekle"></button>
     </div>
-    <input id="search" type="search" placeholder="Kişi ara…" autocomplete="off">
-    <ul id="person-list" class="person-list"></ul>
+    <div class="search" data-icon="search">
+      <input id="search" type="search" placeholder="Kişi ara" aria-label="Kişi ara" title="Kişi ara (Ctrl+F)" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="list-head"><span>Kişiler</span><span id="person-count"></span></div>
+    <ul id="person-list" class="person-list" aria-label="Kişiler"></ul>
     <section id="dup-section" class="side-section" hidden>
       <h3>Olası aynı kişiler</h3>
       <ul id="dup-list"></ul>
     </section>
     <button id="btn-consang" class="consang" hidden></button>
-    <div class="backup">
-      <button id="btn-export">Yedek al</button>
-      <button id="btn-restore">Yedekten yükle</button>
-    </div>
   </aside>
 
   <main class="main">
     <div class="toolbar">
-      <div class="tabs" role="tablist">
-        <button data-tab="ancestors" class="active">Ata ağacı</button>
-        <button data-tab="descendants">Soy ağacı</button>
+      <div class="segmented" role="group" aria-label="Gösterilecek kişiler">
         <button data-tab="both" title="Atalar ve torunlar birlikte">Ata + Soy</button>
-        <button data-tab="relation">Akrabalık</button>
+        <button data-tab="ancestors" title="Yalnızca atalar">Ata ağacı</button>
+        <button data-tab="descendants" title="Yalnızca çocuklar ve torunlar">Soy ağacı</button>
+        <button data-tab="relation" title="İki kişi arasındaki akrabalık">Akrabalık</button>
       </div>
-      <div class="views">
-        <button data-view="Vertical" class="active" title="Dikey kutulu ağaç">Dikey</button>
-        <button data-view="Horizontal" title="Yatay ağaç">Yatay</button>
-        <button data-view="Radial" title="Dairesel (yelpaze)">Dairesel</button>
-        <button data-view="Text" title="Girintili metin">Metin</button>
+      <div class="segmented views" role="group" aria-label="Çizim biçimi">
+        <button data-view="Horizontal" data-icon="viewHorizontal" title="Yatay ağaç" aria-label="Yatay"><span>Yatay</span></button>
+        <button data-view="Vertical" data-icon="viewVertical" title="Dikey kutulu ağaç" aria-label="Dikey"><span>Dikey</span></button>
+        <button data-view="Radial" data-icon="viewRadial" title="Dairesel (yelpaze)" aria-label="Dairesel"><span>Dairesel</span></button>
+        <button data-view="Text" data-icon="viewText" title="Girintili metin" aria-label="Metin"><span>Metin</span></button>
       </div>
       <label class="gens">Kuşak
         <select id="gens"></select>
       </label>
-      <button id="btn-fit" title="Ağacı pencereye sığdır">Sığdır</button>
-      <button id="btn-export-view" title="Görünümü PNG, PDF ya da SVG olarak kaydet">Kaydet</button>
-      <div id="theme-group" class="theme-group">
-        <button id="btn-theme-menu" title="Tema seç">🎨</button>
-        <div id="theme-switch" class="theme-switch"></div>
+      <div class="toolbar-end">
+        <button id="btn-export-view" data-icon="download" title="Görünümü PNG, PDF ya da SVG olarak kaydet">Kaydet</button>
+        <div id="theme-group" class="theme-group">
+          <button id="btn-theme-menu" class="icon-btn quiet" data-icon="palette" title="Tema seç" aria-label="Tema seç" aria-expanded="false"></button>
+          <div id="theme-switch" class="theme-switch"></div>
+        </div>
+        <button id="btn-settings" class="icon-btn quiet" data-icon="settings" title="Ayarlar" aria-label="Ayarlar"></button>
       </div>
-      <button id="btn-settings" title="Ayarlar">⚙</button>
     </div>
 
     <div id="relation-bar" class="relation-bar" hidden>
-      <select id="rel-a"></select>
+      <select id="rel-a" aria-label="Birinci kişi"></select>
       <span>ile</span>
-      <select id="rel-b"></select>
+      <select id="rel-b" aria-label="İkinci kişi"></select>
       <strong id="rel-label"></strong>
     </div>
 
-    <div id="canvas" class="canvas">
-      <svg id="svg" xmlns="http://www.w3.org/2000/svg"><g id="viewport"></g></svg>
-      <pre id="text-view" class="text-view" hidden></pre>
-      <div id="legend" class="legend" hidden>Renkli çizgiler ortak atalara (akraba evliliği) iki koldan gelen bağlardır; kesikli olan ikinci koldur. Ortak atanın üzerine gelince yolları vurgulanır.</div>
-      <div id="empty" class="empty" hidden>
-        <h2>Soy ağacınızı ekleyin</h2>
-        <ol>
-          <li>e-Devlet'te <b>Alt-Üst Soy Bilgisi Sorgulama</b> hizmetini açın.</li>
-          <li>Sonucu tarayıcının <b>Yazdır</b> menüsünden <b>PDF olarak kaydet</b>in.</li>
-          <li>Burada <b>PDF içe aktar</b>a basıp dosyayı seçin.</li>
-        </ol>
-        <p>Kuzenlerinizin ve diğer akrabalarınızın PDF'lerini de ekleyebilirsiniz; ortak kişiler
-          birleştirilir. Tüm bilgiler yalnızca bu bilgisayarda saklanır.</p>
+    <div class="workspace">
+      <div id="canvas" class="canvas">
+        <svg id="svg" xmlns="http://www.w3.org/2000/svg"><g id="viewport"></g></svg>
+        <pre id="text-view" class="text-view" hidden></pre>
+        <details id="legend" class="legend" hidden>
+          <summary data-icon="info">Renkli kişiler ne demek?</summary>
+          <p id="legend-text"></p>
+        </details>
+        <div id="zoom" class="zoom" role="group" aria-label="Yakınlaştırma">
+          <button id="btn-zoom-out" class="icon-btn quiet" data-icon="minus" title="Uzaklaştır" aria-label="Uzaklaştır"></button>
+          <output id="zoom-level">%100</output>
+          <button id="btn-zoom-in" class="icon-btn quiet" data-icon="plus" title="Yakınlaştır" aria-label="Yakınlaştır"></button>
+          <button id="btn-fit" class="quiet" data-icon="fit" title="Ağacı pencereye sığdır">Sığdır</button>
+        </div>
+        <div id="empty" class="empty" hidden>
+          <div class="empty-card">
+            <img src="logo.svg" alt="" width="56" height="56">
+            <h2>Soy ağacınızı ekleyin</h2>
+            <ol>
+              <li>e-Devlet'te <b>Alt-Üst Soy Bilgisi Sorgulama</b> hizmetini açın.</li>
+              <li>Sonucu tarayıcının <b>Yazdır</b> menüsünden <b>PDF olarak kaydet</b>in.</li>
+              <li>Burada <b>PDF içe aktar</b>a basıp dosyayı seçin.</li>
+            </ol>
+            <div class="empty-actions">
+              <button id="btn-empty-import" class="primary" data-icon="upload">PDF içe aktar</button>
+              <button id="btn-empty-add" data-icon="personAdd">Elle kişi ekle</button>
+            </div>
+            <p>Kuzenlerinizin ve diğer akrabalarınızın PDF'lerini de ekleyebilirsiniz; ortak kişiler
+              birleştirilir. Tüm bilgiler yalnızca bu bilgisayarda saklanır.</p>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <section id="detail" class="detail" hidden></section>
+      <aside id="detail" class="detail" aria-label="Kişi bilgileri" hidden></aside>
+    </div>
   </main>
 
-  <dialog id="dlg"></dialog>
-  <div id="toast" class="toast" hidden></div>
+  <dialog id="dlg" aria-labelledby="dlg-title"></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
 
   <script src="ui.js"></script>
+  <script src="icons.js"></script>
   <script src="tree.js"></script>
   <script src="dialogs.js"></script>
   <script src="export.js"></script>
