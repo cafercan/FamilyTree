@@ -71,7 +71,7 @@ function openDialog(title, body, buttons, onButton) {
     for (const b of buttons) {
       row.append(
         h("button", {
-          class: b.primary ? "primary" : b.danger ? "danger" : "",
+          class: b.primary ? "primary" : b.danger ? "danger solid" : "",
           onclick: async () => {
             if (onButton && b.value !== null && (await onButton(b.value)) === false) return;
             done(b.value);
@@ -79,7 +79,7 @@ function openDialog(title, body, buttons, onButton) {
         }, b.label),
       );
     }
-    dlg.append(h("h2", {}, title), body, row);
+    dlg.append(h("h2", { id: "dlg-title" }, title), h("div", { class: "dlg-body" }, body), row);
     dlg.onclose = () => resolve(null);
     dlg.oncancel = () => resolve(null);
     dlg.showModal();
@@ -116,13 +116,13 @@ function sexClass(sex) {
 
 /** Tek satırlık metin sorar; vazgeçilirse null. */
 async function promptBox(title, label, initial, okLabel) {
-  const input = h("input", { type: "text", style: "width: 100%" });
+  const input = h("input", { type: "text" });
   input.value = initial || "";
   setTimeout(() => input.select(), 0);
   input.addEventListener("keydown", (e) => {
     if (e.key === "Enter") document.querySelector("#dlg .dlg-buttons .primary")?.click();
   });
-  const v = await openDialog(title, h("label", { class: "note" }, label, h("br"), input), [
+  const v = await openDialog(title, h("label", { class: "field" }, label, input), [
     { label: "Vazgeç", value: null },
     { label: okLabel || "Tamam", value: "ok", primary: true },
   ], () => {
@@ -207,7 +207,7 @@ function applyTheme() {
     root.style.removeProperty("--accent-text");
   }
   root.style.colorScheme = dark ? "dark" : "light";
-  document.querySelectorAll(".theme-swatch").forEach((b) => b.classList.toggle("active", b.dataset.theme === settings.theme));
+  document.querySelectorAll(".theme-option").forEach((b) => b.classList.toggle("active", b.dataset.theme === settings.theme));
 }
 
 if (darkQuery) {
